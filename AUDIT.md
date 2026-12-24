@@ -31,7 +31,7 @@
 - **通过**　`git clone https://github.com/wlkerwong-boop/china-network-diagnostics.git` 后进入 `china-network-diagnostics/`，`bash validate.sh` 成功。
 - **通过**　`probe="$dest/china-network-diagnostics/scripts/vpn-probe.sh"`，再执行 `bash -n "$probe" && echo "探针语法通过"`，输出含「探针语法通过」。
 - **已修复**　补齐探针相对路径、macOS 工具与代理类型。
-- **未核实**　缺 macOS 和可用代理，真实请求与出口 IP。Ubuntu 无参执行 `bash "$probe"` 报 `scutil: command not found`，退出 1。
+- **未核实**　缺 macOS 和可用代理，真实请求与出口 IP。Ubuntu 无参执行 `env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin bash "$probe"` 报 `scutil: command not found`，退出 1。
 
 ## [china-router-kit](README.md#china-router-kit)
 

@@ -101,7 +101,7 @@ bash -n "$probe" && echo "探针语法通过"
 
 **排查**　`scutil: command not found` 时检查是否在 macOS。未检测到端口时确认客户端提供 HTTP 端口，SOCKS 端口不能直接代替。
 
-可选联网命令（在上述示例后运行，未核实）为 `bash "$probe"`。脚本会请求 Google、YouTube、GitHub 和 myip.ipip.net。逐站查看 HTTP 状态与耗时，000 表示未取得 HTTP 响应，不能只看脚本退出码。
+可选联网命令（在上述示例后运行，未核实）为 `env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin bash "$probe"`。这样可避免继承终端的 HTTPS_PROXY、ALL_PROXY 和 NO_PROXY 等变量，系统级路由和 curl 配置仍可能影响结果。脚本会请求 Google、YouTube、GitHub 和 myip.ipip.net。逐站查看 HTTP 状态与耗时，000 表示未取得 HTTP 响应，不能只看脚本退出码。
 
 **未核实**　缺 macOS 和可用代理，真实请求与出口 IP。
 
