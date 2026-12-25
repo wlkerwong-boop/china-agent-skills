@@ -2,7 +2,7 @@
 
 选一个包，先做[安装准备](#安装准备)，再点表中安装方式跳到对应步骤。每包都能离线查看实际材料。核查范围、命令输出和限制见[核查清单](AUDIT.md)。
 
-| 仓库 | 用途 | 安装方式与技能数 | 核查状态（2026-12-24） |
+| 仓库 | 用途 | 安装方式与技能数 | 核查状态（2026-12-25） |
 |---|---|---|---|
 | [china-web-deployment](https://github.com/wlkerwong-boop/china-web-deployment) | 备案、DNS、迁移、证书与上线验收 | [Git 复制 3 项](#china-web-deployment) | 安装、读取上线清单通过，现场操作未核实 |
 | [china-network-diagnostics](https://github.com/wlkerwong-boop/china-network-diagnostics) | macOS 系统代理与命令行连通性诊断 | [Git 复制 1 项](#china-network-diagnostics) | 安装、探针语法通过，现场操作未核实 |
@@ -15,14 +15,18 @@
 
 以下命令用 Bash。实测 Ubuntu 22.04.5、Bash 5.1.16、Git 2.56.1 和系统常用工具（含 grep、sed、awk、find、sort、diff 和 coreutils）。克隆需能访问 GitHub。六包提供 Markdown 技能，复制及离线示例无需装 npm 或 pip 包、设置业务环境变量、提供 API Key 或绑卡。最低版本未核实。
 
-在可写目录打开 Bash，先整段运行一次。默认安装到六仓 README 均列出的 Claude Code 个人技能目录。只想试读可将第一行换成 `dest=$(mktemp -d)`。命令中的变量和函数仅在当前 Shell 有效。
+在空的可写目录打开 Bash，先整段运行一次。默认安装到六仓 README 均列出的 Claude Code 个人技能目录。只想试读可将第一行换成 `dest=$(mktemp -d)`。命令中的变量和函数仅在当前 Shell 有效。
 
 ```bash
 dest="$HOME/.claude/skills"
 work="$PWD"
 install_pack() (
+  test -n "$dest" || exit 1
+  test -d skills || exit 1
+  sources=(skills/*)
+  test "${#sources[@]}" -gt 0 || exit 1
   mkdir -p "$dest" || exit 1
-  for src in skills/*; do
+  for src in "${sources[@]}"; do
     test -s "$src/SKILL.md" || exit 1
     target="$dest/${src##*/}"
     if test -e "$target" || test -L "$target"; then
@@ -30,13 +34,17 @@ install_pack() (
       exit 1
     fi
   done
-  cp -R skills/* "$dest/" || exit 1
-  for src in skills/*; do
-    diff -r "$src" "$dest/${src##*/}" || exit 1
+  for src in "${sources[@]}"; do
+    target="$dest/${src##*/}"
+    mkdir "$target" || exit 1
+    cp -R "$src/." "$target/" || exit 1
+    diff -r "$src" "$target" || exit 1
   done
   echo "安装核对通过"
 )
 ```
+
+以下命令先克隆，再检出核查过的完整提交，最后才运行包内脚本或复制技能。检出失败时请停止，核对提交和来源。更新时需重新审阅脚本和技能内容。使用 Bash 默认通配设置，在同一个终端按顺序安装，避免同时写入同一目标。若复制中断，先核对并移走该次新建的残缺目录。
 
 每包按顺序执行两段，看到「安装核对通过」再做示例。若克隆目录已存在，请换空目录重新准备。遇到同名技能，先备份并移走旧目录或改用空目标。若提示 `install_pack: command not found`，在同一 Bash 重跑准备段。
 
@@ -50,8 +58,9 @@ install_pack() (
 
 ```bash
 cd "$work" &&
-git clone https://github.com/wlkerwong-boop/china-web-deployment.git &&
-cd china-web-deployment &&
+git clone --no-checkout https://github.com/wlkerwong-boop/china-web-deployment.git &&
+cd "$work/china-web-deployment" &&
+git checkout --detach 531ffd7b5e36c08f37627711ac31be14083f4281 &&
 bash validate.sh &&
 install_pack
 ```
@@ -80,8 +89,9 @@ head -n 7 "$dest/chinese-web-deployment/references/deployment-checklist.md"
 
 ```bash
 cd "$work" &&
-git clone https://github.com/wlkerwong-boop/china-network-diagnostics.git &&
-cd china-network-diagnostics &&
+git clone --no-checkout https://github.com/wlkerwong-boop/china-network-diagnostics.git &&
+cd "$work/china-network-diagnostics" &&
+git checkout --detach bed02f3b7b4bb20eb2ea7ee050da0f6f45359f63 &&
 bash validate.sh &&
 install_pack
 ```
@@ -113,8 +123,9 @@ bash -n "$probe" && echo "探针语法通过"
 
 ```bash
 cd "$work" &&
-git clone https://github.com/wlkerwong-boop/china-router-kit.git &&
-cd china-router-kit &&
+git clone --no-checkout https://github.com/wlkerwong-boop/china-router-kit.git &&
+cd "$work/china-router-kit" &&
+git checkout --detach 0676f70d7b0a840f1d8dd96d0714407c8148011a &&
 bash validate.sh &&
 install_pack
 ```
@@ -143,8 +154,9 @@ head -n 7 "$dest/china-router-ready/references/acceptance-and-delivery.md"
 
 ```bash
 cd "$work" &&
-git clone https://github.com/wlkerwong-boop/family-ai-skills.git &&
-cd family-ai-skills &&
+git clone --no-checkout https://github.com/wlkerwong-boop/family-ai-skills.git &&
+cd "$work/family-ai-skills" &&
+git checkout --detach 5bd089792443a1f54e020a30d78ea2c5065262e4 &&
 test -s docs/02-提示词速查卡.md &&
 test "$(find skills -name SKILL.md | wc -l)" -eq 20 &&
 install_pack
@@ -177,8 +189,9 @@ sed -n '9,22p' docs/02-提示词速查卡.md
 
 ```bash
 cd "$work" &&
-git clone https://github.com/wlkerwong-boop/lifeos-media-pack.git &&
-cd lifeos-media-pack &&
+git clone --no-checkout https://github.com/wlkerwong-boop/lifeos-media-pack.git &&
+cd "$work/lifeos-media-pack" &&
+git checkout --detach 64dbd4d0c75f2da8fa104690b4c67f5b6c6fea63 &&
 bash validate.sh &&
 install_pack
 ```
@@ -207,8 +220,9 @@ sed -n '9,18p' "$dest/building-voice-base/SKILL.md"
 
 ```bash
 cd "$work" &&
-git clone https://github.com/wlkerwong-boop/hermes-desktop-plugins.git &&
-cd hermes-desktop-plugins &&
+git clone --no-checkout https://github.com/wlkerwong-boop/hermes-desktop-plugins.git &&
+cd "$work/hermes-desktop-plugins" &&
+git checkout --detach 3ee944e2b1db272d7602d7335ef46d60bdcfc7ae &&
 bash validate.sh &&
 install_pack
 ```

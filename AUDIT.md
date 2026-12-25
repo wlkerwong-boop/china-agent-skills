@@ -1,6 +1,12 @@
 # 六仓核查清单
 
-2026-12-24 · [返回安装准备](README.md#安装准备)
+2026-12-25 复核 · [返回安装准备](README.md#安装准备)
+
+本次在 Ubuntu 22.04.5、Bash 5.1.16、Git 2.56.1 下，按 README 从头执行 13 段 Bash 示例。工作目录与临时安装路径均含空格。六次克隆均按完整提交检出，五个自检脚本共 22 项通过，六个离线示例输出符合下列记录。34 项技能共 83 个文件，逐目录 diff 无差异，PyYAML 校验 34 个技能头通过，Node.js 24.22.3 模板语法检查通过。六次重复安装均被拒绝。另用临时样例确认，第二项遇到悬空同名链接时第一项也不会被复制，开启 nullglob 后空技能目录返回失败。
+
+## 2026-12-24 原核查记录
+
+以下保留当时的命令和结果。当前安装请使用 README 中固定提交的命令。
 
 每行仓库链接均用 `curl -Ls -o /dev/null -w "%{http_code} %{url_effective}"` 加该 URL 检查，最终 URL 与原链接一致。用 `gh api repos/wlkerwong-boop/仓库名` 核对 full_name、visibility、html_url 和 default_branch，均为该账号的公开仓库。提交取自 `git rev-parse HEAD`，分支用 `git branch --show-current` 复核。六仓与索引的 LICENSE 首行均为 MIT License。
 
